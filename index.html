@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>BasketBuddy — Save before you pay</title>
+<meta name="description" content="Paste your basket. We find it cheaper across UK stores.">
+<style>
+:root{--bg:#0e1111;--card:#101417;--accent:#34d399;--text:#e8f1ec;--muted:#9fb3a7;--shadow:0 24px 48px rgba(0,0,0,.35);--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:#0b100e;color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Arial}.container{max-width:900px;margin:0 auto;padding:24px}
+nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.btn{background:var(--accent);border:0;color:#041f15;padding:10px 16px;border-radius:999px;font-weight:700;box-shadow:var(--shadow);cursor:pointer}
+.card{background:#0f1513;border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}.input,textarea{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);color:var(--text);padding:12px 14px;border-radius:12px}
+.small{color:var(--muted)}.tr{display:grid;grid-template-columns:1.6fr .8fr .8fr .6fr;gap:10px;align-items:center;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);padding:10px 12px;border-radius:12px;margin-bottom:8px}
+.price{font-weight:800}
+.footer{opacity:.7;font-size:.9rem;margin-top:20px}
+</style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <strong>BasketBuddy</strong>
+      <div>
+        <a class="btn" href="#admin">Admin</a>
+      </div>
+    </nav>
+
+    <section id="home" class="card">
+      <h2>Paste your basket</h2>
+      <p class="small">We’ll try to find cheaper matches. Some links are Amazon affiliate links (<em>basketbuddyuk-21</em>).</p>
+      <form id="f">
+        <textarea id="t" rows="6" class="input" placeholder="e.g. Heinz beans 6 pack&#10;Fairy liquid 433ml&#10;iPhone cable 1m"></textarea>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn" type="submit">Find it cheaper</button>
+          <button class="btn" type="button" id="demo">Demo</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="results" style="margin-top:16px"></section>
+
+    <section id="admin" class="card" style="margin-top:16px;display:none">
+      <h3>Products DB</h3>
+      <p class="small">This single-file version uses the built-in database below. To update prices/links, click <em>Export JSON</em>, edit it, then click <em>Import JSON</em>.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="export">Export JSON</button>
+        <label class="btn" for="uploader" style="display:inline-block">Import JSON</label>
+        <input id="uploader" type="file" accept="application/json" style="display:none"/>
+      </div>
+      <pre id="count" class="small" style="margin-top:10px"></pre>
+    </section>
+
+    <div class="footer">© <span id="y"></span> BasketBuddy</div>
+  </div>
+
+<script id="bb-db" type="application/json">
+[
+  {"sku":"heinz-beans-415g-6pk","name":"Heinz Baked Beans 415g (Pack of 6)","alts":[{"store":"Amazon","price":5.00,"url":"https://www.amazon.co.uk/dp/B00HZF93GS?tag=basketbuddyuk-21"}]},
+  {"sku":"fairy-liquid-433ml","name":"Fairy Original Washing Up Liquid 433ml","alts":[{"store":"Amazon","price":1.75,"url":"https://www.amazon.co.uk/dp/B00L6K9NQ8?tag=basketbuddyuk-21"}]},
+  {"sku":"iphone-charger-apple","name":"Apple USB-C to Lightning Cable (1m)","alts":[{"store":"Amazon","price":15.00,"url":"https://www.amazon.co.uk/dp/MX0K2ZM/A?tag=basketbuddyuk-21"}]},
+  {"sku":"nescafe-coffee-200g","name":"Nescafe Original Instant Coffee 200g","alts":[{"store":"Amazon","price":4.50,"url":"https://www.amazon.co.uk/dp/B00I8N5MZO?tag=basketbuddyuk-21"}]},
+  {"sku":"pg-tips-240","name":"PG Tips 240 Pyramid Tea Bags","alts":[{"store":"Amazon","price":5.99,"url":"https://www.amazon.co.uk/dp/B00HZJXG5M?tag=basketbuddyuk-21"}]},
+  {"sku":"andrex-toilet-roll-9pk","name":"Andrex Gentle Clean Toilet Roll 9 Pack","alts":[{"store":"Amazon","price":5.00,"url":"https://www.amazon.co.uk/dp/B084VSS4BW?tag=basketbuddyuk-21"}]},
+  {"sku":"persil-bio-24w","name":"Persil Bio Laundry Capsules 24 Washes","alts":[{"store":"Amazon","price":6.50,"url":"https://www.amazon.co.uk/dp/B07Y5RBL3D?tag=basketbuddyuk-21"}]},
+  {"sku":"huggies-wipes-12pk","name":"Huggies Pure Baby Wipes 12x56","alts":[{"store":"Amazon","price":10.00,"url":"https://www.amazon.co.uk/dp/B00HZF6SH0?tag=basketbuddyuk-21"}]},
+  {"sku":"pampers-size3-100","name":"Pampers Baby-Dry Size 3 Nappies, 100 Count","alts":[{"store":"Amazon","price":14.00,"url":"https://www.amazon.co.uk/dp/B09J4QNCGR?tag=basketbuddyuk-21"}]},
+  {"sku":"colgate-toothpaste-4pk","name":"Colgate Total Original Toothpaste 4x75ml","alts":[{"store":"Amazon","price":8.00,"url":"https://www.amazon.co.uk/dp/B00LZVQZGO?tag=basketbuddyuk-21"}]}
+]
+</script>
+<script>
+document.getElementById('y').textContent = new Date().getFullYear();
+const $ = (s)=>document.querySelector(s);
+function norm(s){return (s||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();}
+function score(a,b){a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;let hits=0;const A=a.split(' '),B=b.split(' ');for(const x of A){if(B.includes(x))hits++;}return hits/Math.max(A.length,B.length);}
+function bestAlt(alts){return alts.reduce((m,a)=>m&&m.price<a.price?m:a);}
+function money(n){return '£'+Number(n).toFixed(2)}
+
+function getDB(){try{return JSON.parse($('#bb-db').textContent)}catch(e){return []}}
+function setDB(arr){$('#bb-db').textContent = JSON.stringify(arr,null,2); updateCount();}
+
+function updateCount(){const db=getDB(); $('#count').textContent = 'Products loaded: '+db.length;}
+updateCount();
+
+$('#demo').addEventListener('click',()=>{$('#t').value='Heinz beans 6 pack\nFairy liquid 433ml\niPhone cable 1m';});
+
+$('#f').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const terms = $('#t').value.trim().split(/\n+/).map(x=>x.trim()).filter(Boolean);
+  if(!terms.length){alert('Paste your basket first.');return;}
+  const db = getDB();
+  const out = terms.map(item=>{
+    let best={s:0,p:null};
+    db.forEach(p=>{const s=score(item,p.name); if(s>best.s) best={s,p};});
+    if(best.p && best.s>=0.25){
+      const alt = bestAlt(best.p.alts);
+      return {name:best.p.name, price:alt.price, url:alt.url};
+    } else {
+      return {name:item, price:null, url:null};
+    }
+  });
+  let html = '<div class="card"><h3>Matches</h3>';
+  out.forEach(r=>{
+    html += '<div class="tr"><div><strong>'+r.name+'</strong></div>' +
+            '<div class="price">'+(r.price?money(r.price):'-')+'</div>' +
+            '<div>'+(r.url?('<a class="btn" target="_blank" rel="noopener" href="'+r.url+'">Buy</a>'):'')+'</div>' +
+            '<div>'+(r.price?'✓':'—')+'</div></div>';
+  });
+  html += '</div>';
+  $('#results').innerHTML = html;
+});
+
+// ADMIN tools
+$('#export').addEventListener('click', ()=>{
+  const blob = new Blob([$('#bb-db').textContent], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'products.json';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$('#uploader').addEventListener('change', (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{ try{ const arr = JSON.parse(reader.result); setDB(arr); alert('Imported '+arr.length+' products (local preview). To make it permanent, paste the JSON back into this file.'); } catch(err){ alert('Invalid JSON: '+err.message);} };
+  reader.readAsText(file);
+});
+
+// Simple hash router for admin
+function route(){ document.getElementById('admin').style.display = location.hash==="#admin"?'block':'none'; }
+window.addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
